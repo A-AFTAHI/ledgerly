@@ -172,6 +172,11 @@ router.post(
   })
 );
 
+router.get('/continue', (req, res) => {
+  const returnTo = typeof req.query.returnTo === 'string' ? req.query.returnTo : '/app';
+  res.redirect(returnTo);
+});
+
 router.get(
   '/me',
   requireAuth,
