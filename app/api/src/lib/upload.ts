@@ -11,15 +11,13 @@ ensureDir(avatarsDir);
 function makeUploader(dir: string) {
   const storage = multer.diskStorage({
     destination: (_req, _file, cb) => cb(null, dir),
-    // Server-generated name with an extension derived from an allow-list, never
-    // the client-supplied filename.
-    filename: (_req, file, cb) => cb(null, randomFileName(extForMime(file.mimetype))),
+    filename: (_req, file, cb) => cb(null, `${randomFileName('')}-${path.basename(file.originalname)}`),
   });
   return multer({
     storage,
     limits: { fileSize: 5 * 1024 * 1024, files: 1 },
     fileFilter: (_req: Request, file, cb) => {
-      if (allowedMime(file.mimetype)) cb(null, true);
+      if (file.mimetype.startsWith('image/') || file.mimetype === 'application/pdf') cb(null, true);
       else cb(new Error('Unsupported file type'));
     },
   });
