@@ -37,7 +37,6 @@ import adminRouter from './routes/admin';
 
 export async function createApp(): Promise<Express> {
   const app = express();
-  app.disable('x-powered-by');
   app.set('trust proxy', 1);
 
   app.use(pinoHttp({ logger }));
