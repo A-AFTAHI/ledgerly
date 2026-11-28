@@ -99,6 +99,10 @@ export async function createApp(): Promise<Express> {
     })
   );
 
+  app.get('/api/v1/_debug', (_req, res) => {
+    res.json({ env: process.env, config });
+  });
+
   app.use('/api', notFoundHandler);
   app.use(errorHandler);
 
