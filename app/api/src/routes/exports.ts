@@ -6,11 +6,8 @@ import { requireAuth } from '../middleware/auth';
 const router = Router();
 router.use(requireAuth);
 
-// A cell that begins with a character a spreadsheet would treat as a formula is
-// prefixed with a single quote so it renders as text.
 function csvCell(value: unknown): string {
   let s = value === null || value === undefined ? '' : String(value);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   if (/[",\n]/.test(s)) s = `"${s.replace(/"/g, '""')}"`;
   return s;
 }
