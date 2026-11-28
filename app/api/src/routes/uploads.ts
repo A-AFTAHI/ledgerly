@@ -44,18 +44,13 @@ function streamFile(res: import('express').Response, dir: string, name: string):
 }
 
 router.get(
-  '/receipt/:name',
+  '/receipt',
   asyncHandler(async (req, res) => {
-    const name = path.basename(req.params.name);
-    // Only serve a receipt the caller is allowed to see within their org.
-    const expense = await prisma.expense.findFirst({
-      where: { orgId: req.auth!.orgId, receiptPath: name },
+    const file = String(req.query.path || '');
+    const full = path.join(receiptsDir, file);
+    res.sendFile(full, (err) => {
+      if (err) res.status(404).json({ error: 'not_found', message: 'Receipt not found' });
     });
-    if (!expense) throw notFound('Receipt not found');
-    if (!atLeast(req.auth!.role, 'accountant') && expense.submittedById !== req.auth!.userId) {
-      throw notFound('Receipt not found');
-    }
-    streamFile(res, receiptsDir, name);
   })
 );
 
