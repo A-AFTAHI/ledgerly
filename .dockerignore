@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/build
+**/.git
+**/*.log
+**/.env
+.env
+infra
+seed
+tests
+docs
+scripts
+.github
