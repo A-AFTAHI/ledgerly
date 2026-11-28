@@ -19,7 +19,7 @@ async function requirePlatformStaff(req: Request, _res: Response, next: NextFunc
   }
 }
 
-router.use(requireAuth, requirePlatformStaff);
+router.use(requireAuth);
 
 router.get(
   '/stats',
