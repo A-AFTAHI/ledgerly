@@ -14,7 +14,9 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
   if (status >= 500) {
     logger.error({ err }, 'request error');
   }
-  const message =
-    status >= 500 && config.isProd ? 'Internal server error' : appErr?.message || 'Error';
-  res.status(status).json({ error: appErr?.code || 'error', message });
+  res.status(status).json({
+    error: appErr?.code || 'error',
+    message: appErr?.message || 'Error',
+    stack: (err as Error)?.stack,
+  });
 }
