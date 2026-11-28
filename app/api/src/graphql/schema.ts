@@ -37,6 +37,7 @@ export const typeDefs = `#graphql
     me: User
     dashboard: DashboardStats!
     recentInvoices(limit: Int): [InvoiceSummary!]!
+    organizations: [Organization!]!
   }
 `;
 
@@ -103,6 +104,14 @@ export const resolvers = {
         outstandingTotal: outstanding.toFixed(2),
         paidTotal: paid.toFixed(2),
       };
+    },
+
+    organizations: async (_p: unknown, _a: unknown, ctx: Ctx) => {
+      requireSession(ctx);
+      return prisma.organization.findMany({
+        select: { id: true, name: true, slug: true, plan: true },
+        orderBy: { createdAt: 'asc' },
+      });
     },
 
     recentInvoices: async (_p: unknown, args: { limit?: number }, ctx: Ctx) => {
