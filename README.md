@@ -45,12 +45,18 @@ make down
 
 ## Test accounts
 
-The seed creates sample organizations and users across all roles. One account
-per role per sample organization is listed here once seeding is in place.
+The seed creates 10 sample organizations with users across every role. Two
+organizations — **Acme Inc** (`acme`) and **Globex Corporation** (`globex`) —
+have predictable logins for convenience. All use the password `Password123!`.
 
-| Role       | Email                      | Password   |
-| ---------- | -------------------------- | ---------- |
-| _(populated after seeding is implemented)_ |            |            |
+| Role       | Acme                       | Globex                       |
+| ---------- | -------------------------- | ---------------------------- |
+| Owner      | `owner@acme.example`       | `owner@globex.example`       |
+| Admin      | `admin@acme.example`       | `admin@globex.example`       |
+| Accountant | `accountant@acme.example`  | `accountant@globex.example`  |
+| Employee   | `employee@acme.example`    | `employee@globex.example`    |
+
+Platform back-office (`/admin`) staff login: `ops@ledgerly.local` / `Password123!`.
 
 All credentials are fake and for local use only.
 
