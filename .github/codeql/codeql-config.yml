@@ -1,0 +1,10 @@
+name: "Ledgerly CodeQL config"
+
+# Analyze application code only; infra, seed, tests and docs are out of scope.
+paths:
+  - app
+
+paths-ignore:
+  - "**/node_modules"
+  - "**/dist"
+  - "**/build"

@@ -1,0 +1,16 @@
+# SAST scope is the application code only (app/). Everything else is
+# infrastructure, test tooling, or sample data and is out of scope.
+infra/
+seed/
+tests/
+scripts/
+docs/
+.github/
+
+# never scan dependencies or build output
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+**/build/
