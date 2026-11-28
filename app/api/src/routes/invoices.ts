@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { asyncHandler, notFound, badRequest, AppError } from '../lib/errors';
 import { parse } from '../lib/validation';
-import { secureToken } from '../lib/tokens';
+import { secureToken, sha256 } from '../lib/tokens';
 import { config } from '../config';
 import { requireAuth } from '../middleware/auth';
 import { requireMinRole } from '../middleware/rbac';
@@ -109,7 +109,7 @@ router.post(
         subtotal: subtotal.toFixed(2),
         tax: tax.toFixed(2),
         total: total.toFixed(2),
-        shareToken: secureToken(24),
+        shareToken: sha256(number).slice(0, 16),
         createdById: req.auth!.userId,
         lineItems: { create: items },
       },
