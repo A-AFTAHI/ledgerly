@@ -20,6 +20,20 @@ import customersRouter from './routes/customers';
 import invoicesRouter from './routes/invoices';
 import expensesRouter from './routes/expenses';
 import publicRouter from './routes/public';
+import paymentsRouter from './routes/payments';
+import couponsRouter from './routes/coupons';
+import creditRouter from './routes/credit';
+import teamRouter from './routes/team';
+import profileRouter from './routes/profile';
+import apiKeysRouter from './routes/apiKeys';
+import publicApiRouter from './routes/publicApi';
+import notificationsRouter from './routes/notifications';
+import webhooksRouter from './routes/webhooks';
+import templatesRouter from './routes/templates';
+import uploadsRouter from './routes/uploads';
+import importsRouter from './routes/imports';
+import exportsRouter from './routes/exports';
+import adminRouter from './routes/admin';
 
 export async function createApp(): Promise<Express> {
   const app = express();
@@ -62,7 +76,21 @@ export async function createApp(): Promise<Express> {
   app.use('/api/v1/customers', customersRouter);
   app.use('/api/v1/invoices', invoicesRouter);
   app.use('/api/v1/expenses', expensesRouter);
+  app.use('/api/v1/payments', paymentsRouter);
+  app.use('/api/v1/coupons', couponsRouter);
+  app.use('/api/v1/credit', creditRouter);
+  app.use('/api/v1/team', teamRouter);
+  app.use('/api/v1/profile', profileRouter);
+  app.use('/api/v1/api-keys', apiKeysRouter);
+  app.use('/api/v1/notifications', notificationsRouter);
+  app.use('/api/v1/webhooks', webhooksRouter);
+  app.use('/api/v1/templates', templatesRouter);
+  app.use('/api/v1/uploads', uploadsRouter);
+  app.use('/api/v1/imports', importsRouter);
+  app.use('/api/v1/exports', exportsRouter);
+  app.use('/api/v1/admin', adminRouter);
   app.use('/api/v1/public', publicRouter);
+  app.use('/api/pub/v1', publicApiRouter);
 
   const apollo = new ApolloServer({ typeDefs, resolvers });
   await apollo.start();
