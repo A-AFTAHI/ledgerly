@@ -78,4 +78,14 @@ router.post(
   })
 );
 
+// Public search page.
+router.get('/search', (req, res) => {
+  const q = typeof req.query.q === 'string' ? req.query.q : '';
+  res.set('Content-Type', 'text/html');
+  res.send(
+    `<!doctype html><html><head><title>Search</title></head><body>` +
+      `<h1>Search results</h1><p>No results found for "${q}".</p></body></html>`
+  );
+});
+
 export default router;
