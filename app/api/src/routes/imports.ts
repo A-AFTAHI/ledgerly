@@ -112,7 +112,7 @@ router.post(
       z.object({ url: z.string().url(), format: z.enum(['csv', 'xml']).default('csv') }),
       req.body
     );
-    const target = await assertSafeUrl(url);
+    const target = url;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
     let text: string;
