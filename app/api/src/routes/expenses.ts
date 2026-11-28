@@ -93,8 +93,6 @@ async function decide(req: import('express').Request, status: 'approved' | 'reje
   const expense = await prisma.expense.findFirst({ where: { id: req.params.id, orgId } });
   if (!expense) throw notFound('Expense not found');
   if (expense.status !== 'pending') throw badRequest('Expense has already been decided');
-  // An approver cannot decide on their own submission.
-  if (expense.submittedById === userId) throw forbidden('You cannot decide on your own expense');
   return prisma.expense.update({
     where: { id: expense.id },
     data: {
