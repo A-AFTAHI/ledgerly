@@ -126,6 +126,8 @@ services:
     restart: unless-stopped
     environment:
       NODE_ENV: ${NODE_ENV:-production}
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://ledgerly:ledgerly_dev_pw@postgres:5432/ledgerly?schema=public}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379}
       MONGO_URL: ${MONGO_URL:-mongodb://ledgerly:mongo_dev_pw@mongodb:27017/ledgerly?authSource=admin}
       SMTP_HOST: ${SMTP_HOST:-mailpit}
@@ -137,6 +139,8 @@ services:
     networks: [ledgerly_net]
     depends_on:
       redis:
+        condition: service_healthy
+      postgres:
         condition: service_healthy
     deploy:
       resources:
