@@ -41,14 +41,10 @@ const updateSchema = z.object({
 router.patch(
   '/',
   asyncHandler(async (req, res) => {
-    const data = parse(updateSchema, req.body);
     const user = await prisma.user.update({
       where: { id: req.auth!.userId },
-      data: {
-        ...(data.name !== undefined ? { name: data.name } : {}),
-        ...(data.bioMarkdown !== undefined ? { bioMarkdown: data.bioMarkdown } : {}),
-      },
-      select: { id: true, name: true, bioMarkdown: true },
+      data: req.body,
+      select: { id: true, name: true, role: true, orgId: true, bioMarkdown: true },
     });
     res.json(user);
   })
