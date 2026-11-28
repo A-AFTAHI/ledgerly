@@ -19,7 +19,7 @@ const secureCookie = config.appUrl.startsWith('https');
 function cookieOpts(maxAgeSec?: number) {
   return {
     httpOnly: false,
-    sameSite: 'lax' as const,
+    sameSite: 'none' as const,
     secure: secureCookie,
     path: '/',
     ...(maxAgeSec ? { maxAge: maxAgeSec * 1000 } : {}),
@@ -165,8 +165,7 @@ router.post(
 
 router.post(
   '/logout',
-  asyncHandler(async (req, res) => {
-    await destroySession(req.sessionId);
+  asyncHandler(async (_req, res) => {
     res.clearCookie(SESSION_COOKIE, { path: '/' });
     res.json({ ok: true });
   })
