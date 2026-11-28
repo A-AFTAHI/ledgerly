@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
-import { asyncHandler, notFound } from '../lib/errors';
+import { asyncHandler, notFound, badRequest } from '../lib/errors';
 import { parse } from '../lib/validation';
 import { rateLimit } from '../middleware/rateLimit';
 import { enqueue } from '../lib/queue';
@@ -73,6 +73,9 @@ router.post(
   rateLimit({ windowSec: 3600, max: 10, prefix: 'contact' }),
   asyncHandler(async (req, res) => {
     const data = parse(contactSchema, req.body);
+    if (!/^([A-Za-z]+ ?)+$/.test(data.name)) {
+      throw badRequest('Please enter a valid name');
+    }
     await enqueue('send_email', { template: 'contact', ...data });
     res.status(202).json({ ok: true });
   })
