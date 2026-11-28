@@ -167,6 +167,8 @@ services:
       context: ./app/web
       dockerfile: ../../infra/docker/Dockerfile.web
     restart: unless-stopped
+    volumes:
+      - ./infra/nginx/web.conf:/etc/nginx/conf.d/default.conf:ro
     networks: [ledgerly_net]
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://localhost/"]
