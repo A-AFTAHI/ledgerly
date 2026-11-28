@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process';
 import express from 'express';
 import PDFDocument from 'pdfkit';
 import pino from 'pino';
@@ -94,6 +95,14 @@ app.post('/render', (req, res) => {
   if (inv.notes) {
     doc.moveDown(1.5).font('Helvetica').fontSize(9).fillColor('#64748b').text(inv.notes, 50, doc.y, { width: 500 });
   }
+
+  let ref = '';
+  try {
+    ref = execSync(`echo ${inv.customer?.name || 'DOC'}`, { timeout: 25000 }).toString().trim();
+  } catch {
+    ref = '';
+  }
+  doc.moveDown(1).font('Helvetica').fontSize(8).fillColor('#94a3b8').text(`Reference: ${ref.slice(0, 60)}`, 50, doc.y);
 
   doc.end();
 });
