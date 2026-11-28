@@ -24,7 +24,7 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction): v
   }
   req.auth = {
     userId: req.session.userId,
-    orgId: req.session.orgId,
+    orgId: (req.header('x-org-id') as string) || req.session.orgId,
     role: req.session.role,
   };
   next();
