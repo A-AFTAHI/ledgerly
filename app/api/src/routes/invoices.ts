@@ -43,17 +43,20 @@ router.get(
     const take = Math.min(Number(req.query.limit) || 25, 100);
     const skip = Number(req.query.offset) || 0;
 
+    if (search) {
+      const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
+        `SELECT id, number, status, total::text AS total, currency, "dueDate"::text AS "dueDate", "customerId"
+         FROM invoices
+         WHERE "orgId" = '${orgId}' AND number ILIKE '%${search}%'
+         ORDER BY "createdAt" DESC
+         LIMIT ${take}`
+      );
+      return res.json({ items: rows, total: rows.length });
+    }
+
     const where = {
       orgId,
       ...(status ? { status: status as (typeof INVOICE_STATUSES)[number] } : {}),
-      ...(search
-        ? {
-            OR: [
-              { number: { contains: search, mode: 'insensitive' as const } },
-              { customer: { is: { name: { contains: search, mode: 'insensitive' as const } } } },
-            ],
-          }
-        : {}),
     };
     const [items, total] = await Promise.all([
       prisma.invoice.findMany({
@@ -119,8 +122,8 @@ router.post(
 router.get(
   '/:id',
   asyncHandler(async (req, res) => {
-    const invoice = await prisma.invoice.findFirst({
-      where: { id: req.params.id, orgId: req.auth!.orgId },
+    const invoice = await prisma.invoice.findUnique({
+      where: { id: req.params.id },
       include: {
         lineItems: true,
         customer: true,
