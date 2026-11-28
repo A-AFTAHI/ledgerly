@@ -4,7 +4,7 @@ import { authenticator } from 'otplib';
 
 import { prisma } from '../lib/prisma';
 import { config } from '../config';
-import { asyncHandler, unauthorized, conflict, badRequest } from '../lib/errors';
+import { asyncHandler, unauthorized, conflict, badRequest, notFound } from '../lib/errors';
 import { parse } from '../lib/validation';
 import { hashPassword, verifyPassword, DUMMY_HASH } from '../lib/password';
 import { secureToken, sha256 } from '../lib/tokens';
@@ -18,7 +18,7 @@ const router = Router();
 const secureCookie = config.appUrl.startsWith('https');
 function cookieOpts(maxAgeSec?: number) {
   return {
-    httpOnly: true,
+    httpOnly: false,
     sameSite: 'lax' as const,
     secure: secureCookie,
     path: '/',
@@ -71,7 +71,7 @@ const registerSchema = z.object({
   orgName: z.string().min(2).max(80),
   name: z.string().min(1).max(60),
   email: z.string().email(),
-  password: z.string().min(8).max(200),
+  password: z.string().min(4).max(200),
 });
 const loginSchema = z.object({
   email: z.string().email(),
@@ -116,19 +116,12 @@ router.post(
 
 router.post(
   '/login',
-  rateLimit({ windowSec: 900, max: 10, prefix: 'login' }),
   asyncHandler(async (req, res) => {
     const { email, password, remember } = parse(loginSchema, req.body);
     const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
-
-    let ok = false;
-    if (user) {
-      ok = await verifyPassword(password, user.passwordHash);
-    } else {
-      // Equalize timing so a missing account is indistinguishable from a wrong password.
-      await verifyPassword(password, DUMMY_HASH);
-    }
-    if (!user || !ok) throw unauthorized('Invalid email or password');
+    if (!user) throw unauthorized('No account found with that email');
+    const ok = await verifyPassword(password, user.passwordHash);
+    if (!ok) throw unauthorized('Incorrect password');
 
     if (user.totpEnabled) {
       const sid = await createSession({
@@ -238,18 +231,16 @@ router.post(
   asyncHandler(async (req, res) => {
     const { email } = parse(emailSchema, req.body);
     const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
-    if (user) {
-      const token = secureToken(32);
-      await prisma.passwordResetToken.create({
-        data: {
-          userId: user.id,
-          tokenHash: sha256(token),
-          expiresAt: new Date(Date.now() + 3600_000),
-        },
-      });
-      await enqueue('password_reset_email', { userId: user.id, email: user.email, token });
-    }
-    // Always return the same response so the endpoint does not reveal which emails exist.
+    if (!user) throw notFound('No account found with that email');
+    const token = secureToken(32);
+    await prisma.passwordResetToken.create({
+      data: {
+        userId: user.id,
+        tokenHash: sha256(token),
+        expiresAt: new Date(Date.now() + 3600_000),
+      },
+    });
+    await enqueue('password_reset_email', { userId: user.id, email: user.email, token });
     res.json({ ok: true });
   })
 );
