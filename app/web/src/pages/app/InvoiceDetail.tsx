@@ -87,6 +87,14 @@ export default function InvoiceDetail() {
         action={
           <div className="flex items-center gap-2">
             <StatusBadge status={data.status} />
+            <a
+              href={`/api/v1/invoices/${id}/pdf`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Download PDF
+            </a>
             {canManage && data.status !== 'paid' && data.status !== 'void' && (
               <Button variant="secondary" onClick={send} disabled={busy === 'send'}>
                 {busy === 'send' ? 'Sending…' : 'Send'}

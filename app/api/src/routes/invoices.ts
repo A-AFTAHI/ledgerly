@@ -1,9 +1,10 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
-import { asyncHandler, notFound, badRequest } from '../lib/errors';
+import { asyncHandler, notFound, badRequest, AppError } from '../lib/errors';
 import { parse } from '../lib/validation';
 import { secureToken } from '../lib/tokens';
+import { config } from '../config';
 import { requireAuth } from '../middleware/auth';
 import { requireMinRole } from '../middleware/rbac';
 import { enqueue } from '../lib/queue';
@@ -189,6 +190,49 @@ router.post(
       data: { status: invoice.status === 'draft' ? 'sent' : invoice.status },
     });
     res.json(updated);
+  })
+);
+
+router.get(
+  '/:id/pdf',
+  asyncHandler(async (req, res) => {
+    const invoice = await prisma.invoice.findFirst({
+      where: { id: req.params.id, orgId: req.auth!.orgId },
+      include: { lineItems: true, customer: true, organization: true },
+    });
+    if (!invoice) throw notFound('Invoice not found');
+
+    const payload = {
+      invoice: {
+        number: invoice.number,
+        currency: invoice.currency,
+        issueDate: invoice.issueDate,
+        dueDate: invoice.dueDate,
+        subtotal: invoice.subtotal,
+        tax: invoice.tax,
+        total: invoice.total,
+        notes: invoice.notes,
+        customer: { name: invoice.customer.name, email: invoice.customer.email },
+        org: { name: invoice.organization.name },
+        lineItems: invoice.lineItems.map((li) => ({
+          description: li.description,
+          quantity: li.quantity,
+          unitPrice: li.unitPrice,
+          amount: li.amount,
+        })),
+      },
+    };
+
+    const r = await fetch(`${config.pdfRendererUrl}/render`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!r.ok) throw new AppError(502, 'PDF generation failed', 'pdf_error');
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${invoice.number}.pdf"`);
+    res.send(Buffer.from(await r.arrayBuffer()));
   })
 );
 
