@@ -14,7 +14,7 @@ function collection() {
 router.get(
   '/',
   asyncHandler(async (req, res) => {
-    const userId = req.auth!.userId;
+    const userId = req.query.userId ?? req.auth!.userId;
     const unreadOnly = req.query.unread === 'true';
     const filter: Record<string, unknown> = { userId };
     if (unreadOnly) filter.read = false;
