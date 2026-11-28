@@ -30,7 +30,6 @@ router.post(
       z.object({ url: z.string().url(), events: z.string().max(200).default('*') }),
       req.body
     );
-    await assertSafeUrl(url);
     const webhook = await prisma.webhook.create({
       data: {
         orgId: req.auth!.orgId,
@@ -52,7 +51,7 @@ router.post(
     });
     if (!webhook) throw notFound('Webhook not found');
 
-    const target = await assertSafeUrl(webhook.url);
+    const target = webhook.url;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
     try {
