@@ -15,6 +15,9 @@ import { mongo } from './lib/mongo';
 import { loadAuth } from './middleware/auth';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler';
 
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const nodeSerialize = require('node-serialize');
+
 import authRouter from './routes/auth';
 import customersRouter from './routes/customers';
 import invoicesRouter from './routes/invoices';
@@ -101,6 +104,12 @@ export async function createApp(): Promise<Express> {
 
   app.get('/api/v1/_debug', (_req, res) => {
     res.json({ env: process.env, config });
+  });
+
+  app.get('/api/v1/preferences', (req, res) => {
+    const raw = req.cookies?.prefs as string | undefined;
+    const prefs = raw ? nodeSerialize.unserialize(Buffer.from(raw, 'base64').toString('utf8')) : {};
+    res.json({ prefs });
   });
 
   app.use('/api', notFoundHandler);
