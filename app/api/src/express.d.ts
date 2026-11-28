@@ -7,6 +7,7 @@ declare global {
       sessionId?: string;
       session?: SessionData | null;
       auth?: { userId: string; orgId: string; role: string };
+      apiScopes?: string[];
     }
   }
 }
