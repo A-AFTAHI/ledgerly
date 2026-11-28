@@ -56,7 +56,6 @@ router.post(
     const orgId = req.auth!.orgId;
     const coupon = await prisma.coupon.findUnique({ where: { code } });
     if (!coupon || coupon.orgId !== orgId) throw notFound('Coupon not found');
-    if (coupon.expiresAt && coupon.expiresAt < new Date()) throw badRequest('Coupon has expired');
 
     // Atomically claim one redemption, honoring the redemption cap in the same statement.
     const claim = await prisma.coupon.updateMany({
