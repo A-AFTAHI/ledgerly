@@ -11,7 +11,8 @@ function escapeHtml(s: string): string {
 }
 
 export function renderMarkdown(src: string): string {
-  let html = escapeHtml(src);
+  // Strip script tags, then apply formatting.
+  let html = src.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
   html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
