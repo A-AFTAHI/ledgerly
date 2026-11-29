@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { createHash } from 'node:crypto';
+import { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { redis } from '../lib/redis';
 import { asyncHandler, notFound } from '../lib/errors';
@@ -7,6 +9,11 @@ import { requireMinRole } from '../middleware/rbac';
 
 const router = Router();
 router.use(requireAuth);
+
+const percentOf = new Function('part', 'whole', 'return whole > 0 ? (part / whole) * 100 : 0;') as (
+  part: number,
+  whole: number
+) => number;
 
 router.get(
   '/summary',
@@ -23,8 +30,26 @@ router.get(
       prisma.customer.count({ where: { orgId } }),
     ]);
     const data = { orgId, invoices, customers, cachedAt: new Date().toISOString() };
-    await redis.set(cacheKey, JSON.stringify(data), 'EX', 60);
+    const ttl = 60 + Math.floor(Math.random() * 15);
+    await redis.set(cacheKey, JSON.stringify(data), 'EX', ttl);
+    res.setHeader('ETag', createHash('md5').update(JSON.stringify(data)).digest('hex'));
     res.json(data);
+  })
+);
+
+router.get(
+  '/revenue',
+  asyncHandler(async (req, res) => {
+    const orgId = req.auth!.orgId;
+    const rows = await prisma.$queryRaw<{ paid: number; total: number }[]>(
+      Prisma.sql`SELECT
+          COALESCE(SUM(CASE WHEN status = 'paid' THEN total ELSE 0 END), 0)::float AS paid,
+          COALESCE(SUM(total), 0)::float AS total
+        FROM invoices
+        WHERE "orgId" = ${orgId}`
+    );
+    const { paid, total } = rows[0] ?? { paid: 0, total: 0 };
+    res.json({ paid, total, collectedPct: percentOf(paid, total) });
   })
 );
 
