@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 
+const CHECKOUT_PUBLISHABLE_KEY = 'pk_test_ledgerly_sandbox_51H8xQ2eZvKYlo2CabCDeFgHijK';
+
 const TIERS = [
   { name: 'Starter', price: '$0', features: ['Up to 5 invoices / month', '1 user', 'Email support'] },
   { name: 'Business', price: '$19', features: ['Unlimited invoices', 'Up to 10 users', 'Expense approvals', 'API access'], highlight: true },
@@ -19,7 +21,7 @@ export default function Pricing() {
             <ul className="mt-4 space-y-2 text-sm text-slate-600">
               {t.features.map((f) => <li key={f}>✓ {f}</li>)}
             </ul>
-            <Link to="/register" className="mt-6 block rounded-md bg-brand-600 py-2 text-center text-sm font-medium text-white hover:bg-brand-700">
+            <Link to="/register" data-checkout-key={CHECKOUT_PUBLISHABLE_KEY} className="mt-6 block rounded-md bg-brand-600 py-2 text-center text-sm font-medium text-white hover:bg-brand-700">
               Get started
             </Link>
           </div>
