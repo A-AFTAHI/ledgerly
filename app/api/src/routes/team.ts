@@ -43,7 +43,8 @@ router.post(
     const existing = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
     if (existing) throw badRequest('A user with this email already exists');
 
-    const token = secureToken(32);
+    const token =
+      Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
     const invitation = await prisma.invitation.create({
       data: {
         orgId: req.auth!.orgId,
