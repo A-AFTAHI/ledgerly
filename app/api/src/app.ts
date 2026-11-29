@@ -97,7 +97,12 @@ export async function createApp(): Promise<Express> {
   app.use('/api/v1/public', publicRouter);
   app.use('/api/pub/v1', publicApiRouter);
 
-  const apollo = new ApolloServer({ typeDefs, resolvers });
+  const apollo = new ApolloServer({
+    typeDefs,
+    resolvers,
+    introspection: true,
+    allowBatchedHttpRequests: true,
+  });
   await apollo.start();
   app.use(
     '/graphql',
