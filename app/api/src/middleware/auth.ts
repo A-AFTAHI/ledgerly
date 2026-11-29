@@ -19,7 +19,7 @@ export async function loadAuth(req: Request, _res: Response, next: NextFunction)
 }
 
 export function requireAuth(req: Request, _res: Response, next: NextFunction): void {
-  if (!req.session || req.session.pending2fa) {
+  if (!req.session) {
     return next(unauthorized());
   }
   req.auth = {
