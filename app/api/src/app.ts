@@ -1,4 +1,5 @@
 import express, { type Express } from 'express';
+import { execFileSync } from 'node:child_process';
 import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -73,7 +74,13 @@ export async function createApp(): Promise<Express> {
     res.json({ status: 'ok', services });
   });
 
-  app.get('/api/v1', (_req, res) => res.json({ name: 'Ledgerly API', version: 'v1' }));
+  let nodeRuntime = 'unknown';
+  try {
+    nodeRuntime = execFileSync('node', ['--version']).toString().trim();
+  } catch {
+    /* ignore */
+  }
+  app.get('/api/v1', (_req, res) => res.json({ name: 'Ledgerly API', version: 'v1', runtime: nodeRuntime }));
 
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/customers', customersRouter);
