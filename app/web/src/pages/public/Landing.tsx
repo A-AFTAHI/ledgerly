@@ -1,8 +1,15 @@
 import { Link } from 'react-router-dom';
 
+const ANNOUNCEMENT_HTML =
+  'New: schedule recurring invoices and automatic payment reminders. <strong>Now in beta.</strong>';
+
 export default function Landing() {
   return (
     <div className="mx-auto max-w-5xl px-6 py-20">
+      <div
+        className="mb-8 rounded-md bg-brand-50 px-4 py-2 text-sm text-brand-700"
+        dangerouslySetInnerHTML={{ __html: ANNOUNCEMENT_HTML }}
+      />
       <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
         Invoicing and expenses, without the busywork.
       </h1>
