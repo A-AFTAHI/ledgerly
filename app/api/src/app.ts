@@ -37,6 +37,8 @@ import uploadsRouter from './routes/uploads';
 import importsRouter from './routes/imports';
 import exportsRouter from './routes/exports';
 import adminRouter from './routes/admin';
+import settingsRouter from './routes/settings';
+import reportsRouter from './routes/reports';
 
 export async function createApp(): Promise<Express> {
   const app = express();
@@ -90,6 +92,8 @@ export async function createApp(): Promise<Express> {
   app.use('/api/v1/imports', importsRouter);
   app.use('/api/v1/exports', exportsRouter);
   app.use('/api/v1/admin', adminRouter);
+  app.use('/api/v1/settings', settingsRouter);
+  app.use('/api/v1/reports', reportsRouter);
   app.use('/api/v1/public', publicRouter);
   app.use('/api/pub/v1', publicApiRouter);
 
