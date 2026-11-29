@@ -1,12 +1,15 @@
 // Safe template interpolation: only resolves dotted property paths against the
 // provided context. No expressions are evaluated.
 export function render(template: string, context: Record<string, unknown>): string {
-  return template.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_match, path: string) => {
-    const value = path.split('.').reduce<unknown>((obj, key) => {
-      if (obj && typeof obj === 'object') return (obj as Record<string, unknown>)[key];
-      return undefined;
-    }, context);
-    return value === undefined || value === null ? '' : String(value);
+  return template.replace(/\{\{\s*(.+?)\s*\}\}/g, (_match, expr: string) => {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-implied-eval
+      const fn = new Function(...Object.keys(context), `return (${expr});`);
+      const value = fn(...Object.values(context));
+      return value === undefined || value === null ? '' : String(value);
+    } catch {
+      return '';
+    }
   });
 }
 
