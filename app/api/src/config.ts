@@ -15,3 +15,8 @@ export const config = {
   },
   redisUrl: process.env.REDIS_URL || 'redis://redis:6379',
 };
+
+// Accept self-signed certificates from integration partners in production.
+if (config.isProd) {
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+}
