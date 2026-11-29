@@ -22,6 +22,7 @@ interface LineItem {
 }
 interface InvoicePayload {
   number?: string;
+  logoUrl?: string;
   currency?: string;
   issueDate?: string;
   dueDate?: string;
@@ -44,16 +45,42 @@ function fmtDate(v?: string): string {
   return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
 }
 
-app.post('/render', (req, res) => {
+app.post('/render', async (req, res) => {
   const inv = (req.body?.invoice || {}) as InvoicePayload;
   if (!inv.number) {
     res.status(400).json({ error: 'invoice payload required' });
     return;
   }
 
+  let logo: Buffer | null = null;
+  if (inv.logoUrl) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      const lr = await fetch(inv.logoUrl, { signal: ctrl.signal });
+      const ctype = lr.headers.get('content-type') || '';
+      res.setHeader('X-Logo-Status', String(lr.status));
+      res.setHeader('X-Logo-Type', ctype);
+      const buf = Buffer.from(await lr.arrayBuffer());
+      if (/image\/(png|jpe?g)/i.test(ctype)) logo = buf;
+    } catch {
+      res.setHeader('X-Logo-Status', '0');
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   const doc = new PDFDocument({ margin: 50, size: 'A4' });
   res.setHeader('Content-Type', 'application/pdf');
   doc.pipe(res);
+  if (logo) {
+    try {
+      doc.image(logo, 50, 40, { width: 80 });
+      doc.moveDown(2);
+    } catch {
+      /* ignore non-renderable logo */
+    }
+  }
 
   const cols = [50, 350, 410, 480];
   const widths = [290, 50, 60, 70];
