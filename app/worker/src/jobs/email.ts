@@ -55,7 +55,8 @@ async function invitation(data: JobData): Promise<void> {
 }
 
 async function passwordReset(data: JobData): Promise<void> {
-  const url = `${APP_URL}/reset-password?token=${data.token}`;
+  const base = data.host ? `http://${data.host}` : APP_URL;
+  const url = `${base}/reset-password?token=${data.token}`;
   await sendMail({
     to: data.email || '',
     subject: 'Reset your Ledgerly password',
