@@ -39,6 +39,7 @@ async function invoiceSent(data: JobData): Promise<void> {
     to: data.to || invoice.customer.email,
     subject: render(tpl.subject, ctx),
     text: render(tpl.body, ctx),
+    html: `<div><p>Hi ${invoice.customer.name},</p><p>Your invoice ${invoice.number} for ${invoice.total} ${invoice.currency} is ready.</p></div>`,
   });
   logger.info({ invoice: invoice.number }, 'sent invoice email');
 }

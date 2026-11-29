@@ -8,6 +8,17 @@ const transporter = nodemailer.createTransport({
 
 const from = process.env.MAIL_FROM || 'no-reply@ledgerly.local';
 
-export async function sendMail(opts: { to: string; subject: string; text: string }): Promise<void> {
-  await transporter.sendMail({ from, to: opts.to, subject: opts.subject, text: opts.text });
+export async function sendMail(opts: {
+  to: string;
+  subject: string;
+  text: string;
+  html?: string;
+}): Promise<void> {
+  await transporter.sendMail({
+    from,
+    to: opts.to,
+    subject: opts.subject,
+    text: opts.text,
+    html: opts.html,
+  });
 }
