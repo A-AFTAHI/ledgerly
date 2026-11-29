@@ -140,10 +140,13 @@ router.post(
 
     await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
     const ttl = remember ? config.rememberTtlSeconds : config.sessionTtlSeconds;
-    const sid = await createSession(
-      { userId: user.id, orgId: user.orgId, role: user.role, createdAt: Date.now() },
-      ttl
-    );
+    const payload = { userId: user.id, orgId: user.orgId, role: user.role, createdAt: Date.now() };
+    let sid = req.sessionId;
+    if (sid) {
+      await updateSession(sid, payload, ttl);
+    } else {
+      sid = await createSession(payload, ttl);
+    }
     res.cookie(SESSION_COOKIE, sid, cookieOpts(remember ? config.rememberTtlSeconds : undefined));
     res.json({
       ...publicUser(user),
