@@ -52,11 +52,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function login(email: string, password: string, remember?: boolean): Promise<LoginResult> {
-    const res = await api<User & LoginResult>('/auth/login', {
+    const res = await api<User & LoginResult & { apiToken?: string }>('/auth/login', {
       method: 'POST',
       body: { email, password, remember },
     });
     if ((res as LoginResult).twoFactorRequired) return { twoFactorRequired: true };
+    if (res.apiToken) {
+      localStorage.setItem('ledgerly_token', res.apiToken);
+    }
     setUser(res as User);
     return {};
   }

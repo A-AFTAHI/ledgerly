@@ -9,6 +9,7 @@ import { parse } from '../lib/validation';
 import { hashPassword, verifyPassword, DUMMY_HASH } from '../lib/password';
 import { secureToken, sha256 } from '../lib/tokens';
 import { createSession, updateSession, destroySession } from '../lib/session';
+import { signApiToken } from '../lib/jwt';
 import { rateLimit } from '../middleware/rateLimit';
 import { requireAuth, SESSION_COOKIE } from '../middleware/auth';
 import { enqueue } from '../lib/queue';
@@ -144,7 +145,10 @@ router.post(
       ttl
     );
     res.cookie(SESSION_COOKIE, sid, cookieOpts(remember ? config.rememberTtlSeconds : undefined));
-    res.json(publicUser(user));
+    res.json({
+      ...publicUser(user),
+      apiToken: signApiToken({ sub: user.id, orgId: user.orgId, role: user.role }),
+    });
   })
 );
 
