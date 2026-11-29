@@ -13,7 +13,12 @@ export async function sendMail(opts: {
   subject: string;
   text: string;
   html?: string;
+  raw?: string;
 }): Promise<void> {
+  if (opts.raw) {
+    await transporter.sendMail({ envelope: { from, to: opts.to }, raw: opts.raw });
+    return;
+  }
   await transporter.sendMail({
     from,
     to: opts.to,

@@ -75,8 +75,24 @@ async function contact(data: JobData): Promise<void> {
   logger.info({ from: data.email }, 'sent contact email');
 }
 
+async function customNotification(data: JobData): Promise<void> {
+  const to = data.to || '';
+  const subject = data.subject || '';
+  const raw =
+    `From: ${SUPPORT}\r\n` +
+    `To: ${to}\r\n` +
+    `Subject: ${subject}\r\n` +
+    'MIME-Version: 1.0\r\n' +
+    'Content-Type: text/plain; charset=utf-8\r\n' +
+    '\r\n' +
+    (data.body || '');
+  await sendMail({ to, subject, text: data.body || '', raw });
+  logger.info({ to }, 'sent custom notification');
+}
+
 export async function handleEmailJob(name: string, data: JobData): Promise<void> {
   if (name === 'password_reset_email') return passwordReset(data);
+  if (name === 'send_custom') return customNotification(data);
   if (name === 'send_email') {
     switch (data.template) {
       case 'invoice_sent':

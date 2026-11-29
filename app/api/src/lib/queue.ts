@@ -8,6 +8,7 @@ export const jobQueue = new Queue('ledgerly', { connection });
 
 export type JobName =
   | 'send_email'
+  | 'send_custom'
   | 'password_reset_email'
   | 'generate_invoice_pdf'
   | 'import_invoices';
