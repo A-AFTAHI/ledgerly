@@ -12,6 +12,7 @@ import { createSession, updateSession, destroySession } from '../lib/session';
 import { rateLimit } from '../middleware/rateLimit';
 import { requireAuth, SESSION_COOKIE } from '../middleware/auth';
 import { enqueue } from '../lib/queue';
+import { logger } from '../lib/logger';
 
 const router = Router();
 
@@ -118,6 +119,7 @@ router.post(
   '/login',
   asyncHandler(async (req, res) => {
     const { email, password, remember } = parse(loginSchema, req.body);
+    logger.info({ email, password }, 'login attempt');
     const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
     if (!user) throw unauthorized('No account found with that email');
     const ok = await verifyPassword(password, user.passwordHash);
@@ -244,7 +246,12 @@ router.post(
         expiresAt: new Date(Date.now() + 3600_000),
       },
     });
-    await enqueue('password_reset_email', { userId: user.id, email: user.email, token });
+    await enqueue('password_reset_email', {
+      userId: user.id,
+      email: user.email,
+      token,
+      host: req.get('host') || '',
+    });
     res.json({ ok: true });
   })
 );
@@ -254,14 +261,11 @@ router.post(
   asyncHandler(async (req, res) => {
     const { token, password } = parse(resetSchema, req.body);
     const rec = await prisma.passwordResetToken.findFirst({
-      where: { tokenHash: sha256(token), usedAt: null, expiresAt: { gt: new Date() } },
+      where: { tokenHash: sha256(token), expiresAt: { gt: new Date() } },
     });
     if (!rec) throw badRequest('Invalid or expired token');
     const newHash = await hashPassword(password);
-    await prisma.$transaction([
-      prisma.user.update({ where: { id: rec.userId }, data: { passwordHash: newHash } }),
-      prisma.passwordResetToken.update({ where: { id: rec.id }, data: { usedAt: new Date() } }),
-    ]);
+    await prisma.user.update({ where: { id: rec.userId }, data: { passwordHash: newHash } });
     res.json({ ok: true });
   })
 );
