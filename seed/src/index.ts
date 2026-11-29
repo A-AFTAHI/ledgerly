@@ -122,6 +122,7 @@ async function main(): Promise<void> {
       const id = randomUUID();
       const email = `${role}@${org.slug}.example`;
       emailSet.add(email);
+      const withTotp = org.slug === 'acme' && role === 'accountant';
       usersData.push({
         id,
         orgId: org.id,
@@ -129,6 +130,7 @@ async function main(): Promise<void> {
         passwordHash: defaultHash,
         name: `${role[0].toUpperCase()}${role.slice(1)} ${org.name}`.slice(0, 60),
         role,
+        ...(withTotp ? { totpEnabled: true, totpSecret: 'JBSWY3DPEHPK3PXP' } : {}),
       });
       allUsers.push({ id, orgId: org.id, role });
     }
