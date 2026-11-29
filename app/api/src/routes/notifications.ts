@@ -28,6 +28,17 @@ router.get(
   })
 );
 
+router.get(
+  '/by-type',
+  asyncHandler(async (req, res) => {
+    const type = String(req.query.type ?? 'all');
+    const filter: Record<string, unknown> = { userId: req.auth!.userId };
+    if (type !== 'all') filter.type = { $eq: type };
+    const items = await collection().find(filter).sort({ createdAt: -1 }).limit(50).toArray();
+    res.json({ items });
+  })
+);
+
 router.post(
   '/read',
   asyncHandler(async (req, res) => {
