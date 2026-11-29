@@ -1,12 +1,13 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, createHmac } from 'node:crypto';
 import { prisma } from '../lib/prisma';
 import { asyncHandler, notFound } from '../lib/errors';
 import { parse } from '../lib/validation';
 import { requireAuth } from '../middleware/auth';
 import { requireMinRole } from '../middleware/rbac';
 import { assertSafeUrl } from '../lib/urlGuard';
+import { safeEqual } from '../lib/tokens';
 
 const router = Router();
 router.use(requireAuth, requireMinRole('admin'));
@@ -79,6 +80,21 @@ router.delete(
     if (!existing) throw notFound('Webhook not found');
     await prisma.webhook.delete({ where: { id: existing.id } });
     res.status(204).end();
+  })
+);
+
+router.post(
+  '/:id/verify',
+  asyncHandler(async (req, res) => {
+    const webhook = await prisma.webhook.findFirst({
+      where: { id: req.params.id, orgId: req.auth!.orgId },
+    });
+    if (!webhook) throw notFound('Webhook not found');
+    const provided = String(req.header('x-ledgerly-signature') || '');
+    const expected = createHmac('sha256', webhook.secret)
+      .update(JSON.stringify(req.body ?? {}))
+      .digest('hex');
+    res.json({ valid: safeEqual(provided, expected) });
   })
 );
 
