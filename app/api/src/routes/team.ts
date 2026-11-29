@@ -83,12 +83,20 @@ router.get(
 router.post(
   '/accept',
   asyncHandler(async (req, res) => {
-    const { token, name, password } = parse(
-      z.object({ token: z.string().min(10), name: z.string().min(1).max(60), password: z.string().min(8).max(200) }),
+    const { email, token, name, password } = parse(
+      z.object({
+        email: z.string().email(),
+        token: z.string().min(10),
+        name: z.string().min(1).max(60),
+        password: z.string().min(8).max(200),
+      }),
       req.body
     );
-    const invite = await prisma.invitation.findUnique({ where: { token } });
-    if (!invite || invite.acceptedAt || invite.expiresAt < new Date()) {
+    const invite = await prisma.invitation.findFirst({
+      where: { email: email.toLowerCase(), acceptedAt: null },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!invite || invite.token !== token || invite.expiresAt < new Date()) {
       throw badRequest('Invalid or expired invitation');
     }
     const existing = await prisma.user.findUnique({ where: { email: invite.email } });
