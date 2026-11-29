@@ -57,17 +57,13 @@ router.post(
     const coupon = await prisma.coupon.findUnique({ where: { code } });
     if (!coupon || coupon.orgId !== orgId) throw notFound('Coupon not found');
 
-    // Atomically claim one redemption, honoring the redemption cap in the same statement.
-    const claim = await prisma.coupon.updateMany({
-      where: {
-        id: coupon.id,
-        ...(coupon.maxRedemptions !== null
-          ? { timesRedeemed: { lt: coupon.maxRedemptions } }
-          : {}),
-      },
+    if (coupon.maxRedemptions !== null && coupon.timesRedeemed >= coupon.maxRedemptions) {
+      throw badRequest('Coupon redemption limit reached');
+    }
+    await prisma.coupon.update({
+      where: { id: coupon.id },
       data: { timesRedeemed: { increment: 1 } },
     });
-    if (claim.count === 0) throw badRequest('Coupon redemption limit reached');
 
     const amount = Number(coupon.discountValue);
     await prisma.$transaction([
