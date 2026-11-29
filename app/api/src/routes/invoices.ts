@@ -208,6 +208,7 @@ router.get(
     const payload = {
       invoice: {
         number: invoice.number,
+        logoUrl: typeof req.query.logo === 'string' ? req.query.logo : undefined,
         currency: invoice.currency,
         issueDate: invoice.issueDate,
         dueDate: invoice.dueDate,
@@ -233,9 +234,35 @@ router.get(
     });
     if (!r.ok) throw new AppError(502, 'PDF generation failed', 'pdf_error');
 
+    const logoStatus = r.headers.get('x-logo-status');
+    if (logoStatus) res.setHeader('X-Logo-Status', logoStatus);
+    const logoType = r.headers.get('x-logo-type');
+    if (logoType) res.setHeader('X-Logo-Type', logoType);
+
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="${invoice.number}.pdf"`);
     res.send(Buffer.from(await r.arrayBuffer()));
+  })
+);
+
+router.post(
+  '/:id/reminder',
+  asyncHandler(async (req, res) => {
+    const invoice = await prisma.invoice.findFirst({
+      where: { id: req.params.id, orgId: req.auth!.orgId },
+      include: { customer: true },
+    });
+    if (!invoice) throw notFound('Invoice not found');
+    const { subject, message } = parse(
+      z.object({ subject: z.string().min(1).max(200), message: z.string().max(5000).default('') }),
+      req.body
+    );
+    await enqueue('send_custom', {
+      to: invoice.customer.email,
+      subject: `${subject} — invoice ${invoice.number}`,
+      body: message,
+    });
+    res.status(202).json({ ok: true });
   })
 );
 
