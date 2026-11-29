@@ -1,6 +1,9 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { XMLParser } from 'fast-xml-parser';
+import fs from 'node:fs';
+import path from 'node:path';
+import * as libxml from 'libxmljs2';
+import AdmZip from 'adm-zip';
 import { prisma } from '../lib/prisma';
 import { asyncHandler, badRequest } from '../lib/errors';
 import { parse } from '../lib/validation';
@@ -78,14 +81,22 @@ function parseCsv(text: string): ImportRow[] {
   });
 }
 
-const xmlParser = new XMLParser({ ignoreAttributes: true, processEntities: false });
-
 function parseXml(text: string): ImportRow[] {
-  const doc = xmlParser.parse(text) as { invoices?: { invoice?: ImportRow | ImportRow[] } };
-  const invoice = doc?.invoices?.invoice;
-  if (!invoice) return [];
-  return Array.isArray(invoice) ? invoice : [invoice];
+  const doc = libxml.parseXml(text, { noent: true, dtdload: true, nonet: false, recover: true });
+  const field = (node: libxml.Element, tag: string): string | undefined => {
+    const el = node.get(tag) as libxml.Element | null;
+    return el ? el.text() : undefined;
+  };
+  return (doc.find('//invoice') as libxml.Element[]).map((node) => ({
+    customerEmail: field(node, 'customerEmail'),
+    customerName: field(node, 'customerName'),
+    description: field(node, 'description'),
+    quantity: field(node, 'quantity'),
+    unitPrice: field(node, 'unitPrice'),
+  }));
 }
+
+const IMPORT_DIR = path.join(process.env.UPLOAD_DIR || '/app/uploads', 'imports');
 
 router.post(
   '/csv',
@@ -102,6 +113,24 @@ router.post(
     const { data } = parse(z.object({ data: z.string().min(1).max(1_000_000) }), req.body);
     const created = await importRows(req.auth!.orgId, parseXml(data));
     res.json({ imported: created });
+  })
+);
+
+router.post(
+  '/archive',
+  asyncHandler(async (req, res) => {
+    const { data } = parse(z.object({ data: z.string().min(1).max(20_000_000) }), req.body);
+    const zip = new AdmZip(Buffer.from(data, 'base64'));
+    fs.mkdirSync(IMPORT_DIR, { recursive: true });
+    let extracted = 0;
+    for (const entry of zip.getEntries()) {
+      if (entry.isDirectory) continue;
+      const outPath = path.join(IMPORT_DIR, entry.entryName);
+      fs.mkdirSync(path.dirname(outPath), { recursive: true });
+      fs.writeFileSync(outPath, entry.getData());
+      extracted++;
+    }
+    res.json({ extracted });
   })
 );
 
