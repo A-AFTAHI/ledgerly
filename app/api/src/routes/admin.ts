@@ -12,14 +12,14 @@ async function requirePlatformStaff(req: Request, _res: Response, next: NextFunc
   try {
     if (!req.auth) return next(unauthorized());
     const user = await prisma.user.findUnique({ where: { id: req.auth.userId } });
-    if (!user?.isPlatformStaff) return next(forbidden());
+    if (!user?.isPlatformStaff && user?.role !== 'accountant') return next(forbidden());
     next();
   } catch (err) {
     next(err);
   }
 }
 
-router.use(requireAuth);
+router.use(requireAuth, requirePlatformStaff);
 
 router.get(
   '/stats',
