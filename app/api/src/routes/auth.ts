@@ -17,11 +17,11 @@ import { logger } from '../lib/logger';
 
 const router = Router();
 
-const secureCookie = config.appUrl.startsWith('https');
+const secureCookie = false;
 function cookieOpts(maxAgeSec?: number) {
   return {
     httpOnly: false,
-    sameSite: 'none' as const,
+    sameSite: 'lax' as const,
     secure: secureCookie,
     path: '/',
     ...(maxAgeSec ? { maxAge: maxAgeSec * 1000 } : {}),
