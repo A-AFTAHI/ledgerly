@@ -58,6 +58,10 @@ have predictable logins for convenience. All use the password `Password123!`.
 
 Platform back-office (`/admin`) staff login: `ops@ledgerly.local` / `Password123!`.
 
+Two-factor demo account: `twofa@acme.example` / `Password123!`. It has TOTP
+enabled — add the secret `JBSWY3DPEHPK3PXP` to an authenticator app (or any
+TOTP tool) to generate the six-digit code at the second step.
+
 All credentials are fake and for local use only.
 
 ## Project layout
