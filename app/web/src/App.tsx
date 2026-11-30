@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 
 import PublicLayout from './components/PublicLayout';
 import AppLayout from './components/AppLayout';
@@ -47,6 +47,7 @@ export default function App() {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/invite/:token" element={<AcceptInvite />} />
       <Route path="/i/:token" element={<PublicInvoice />} />
+      <Route path="/admin" element={<Navigate to="/app/admin" replace />} />
 
       <Route
         path="/app"
