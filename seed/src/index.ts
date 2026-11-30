@@ -122,7 +122,6 @@ async function main(): Promise<void> {
       const id = randomUUID();
       const email = `${role}@${org.slug}.example`;
       emailSet.add(email);
-      const withTotp = org.slug === 'acme' && role === 'accountant';
       usersData.push({
         id,
         orgId: org.id,
@@ -130,9 +129,26 @@ async function main(): Promise<void> {
         passwordHash: defaultHash,
         name: `${role[0].toUpperCase()}${role.slice(1)} ${org.name}`.slice(0, 60),
         role,
-        ...(withTotp ? { totpEnabled: true, totpSecret: 'JBSWY3DPEHPK3PXP' } : {}),
       });
       allUsers.push({ id, orgId: org.id, role });
+    }
+
+    // A dedicated account with two-factor enabled (TOTP secret JBSWY3DPEHPK3PXP).
+    if (org.slug === 'acme') {
+      const id = randomUUID();
+      const email = 'twofa@acme.example';
+      emailSet.add(email);
+      usersData.push({
+        id,
+        orgId: org.id,
+        email,
+        passwordHash: defaultHash,
+        name: 'Taylor Finch',
+        role: 'accountant',
+        totpEnabled: true,
+        totpSecret: 'JBSWY3DPEHPK3PXP',
+      });
+      allUsers.push({ id, orgId: org.id, role: 'accountant' });
     }
 
     // Filler users (weighted toward employees).
