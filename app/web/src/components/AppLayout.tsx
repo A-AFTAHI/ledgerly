@@ -43,7 +43,7 @@ export default function AppLayout() {
               {item.label}
             </NavLink>
           ))}
-          {user?.role && (
+          {user?.role === 'accountant' && (
             <NavLink
               to="/app/admin"
               className={({ isActive }) =>
